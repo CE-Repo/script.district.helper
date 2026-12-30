@@ -26,4 +26,4 @@ Settings are skin settings, and the caches stay in `addon_data/skin.district`. W
 
 ## License
 
-[MIT](LICENSE). Based on work Copyright (C) 2026 Omar Kamel.
+[MIT](LICENSE)
