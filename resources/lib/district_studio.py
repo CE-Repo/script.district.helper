@@ -24,8 +24,8 @@ import district_home as mh  # TMDb cache, ratings / awards properties
 import district_next  # a show's next episode
 import district_facts  # names and facts of the focused item
 import district_spoiler  # blurred stills of unwatched episodes
-from district_common import (HOME, TMDBH, Labels, RowStarts, flag, info_labels, logger, open_image, put,
-                             window_labels)
+from district_common import (HOME, TMDBH, Labels, RowStarts, SkinMonitor, flag, info_labels, logger, open_image,
+                             put, window_labels)
 
 LIBRARY = 10025
 TOKEN = 'district.studio.token'
@@ -480,7 +480,7 @@ def reviews_main(stop, changed):
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(REVIEWS_TOKEN, token)
-    monitor = xbmc.Monitor()
+    monitor = SkinMonitor()
     key = reviews_api_key()  # '' without TMDb Helper: no reviews
     cache = reviews_load_cache(home)
     written = {}
@@ -534,7 +534,7 @@ def main():
     stop, changed = threading.Event(), threading.Event()
     reviews = threading.Thread(target=reviews_main, args=(stop, changed), name='district_reviews')
     reviews.start()
-    monitor = xbmc.Monitor()
+    monitor = SkinMonitor()
     watch = TmdbWatch(home)
     info = xbmc.getInfoLabel
     away = 0.0
@@ -743,7 +743,7 @@ def videos():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(VIDEOS_TOKEN, token)
-    monitor = xbmc.Monitor()
+    monitor = SkinMonitor()
     watch = TmdbWatch(home)
     views = ViewMemory()
     lib = LibRatings(home)

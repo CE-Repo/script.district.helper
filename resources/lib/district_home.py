@@ -17,7 +17,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from district_common import (HOME, TMDBH, Labels, flag, info_labels, logger, put, read_items, rpc,
+from district_common import (HOME, TMDBH, Labels, SkinMonitor, flag, info_labels, logger, put, read_items, rpc,
                              window_labels, write_items)
 
 HERO = 9101
@@ -459,7 +459,7 @@ class HomeLoop:
         self.home = xbmcgui.Window(HOME)
         self.token = '%.6f' % time.time()
         self.home.setProperty(TOKEN, self.token)
-        self.monitor = xbmc.Monitor()
+        self.monitor = SkinMonitor()
         self.cache = Cache()
         self.db = awards_db()
         self.fetch = Fetch(self.home, RT + 'path', 9102)  # when the service does not answer
@@ -814,7 +814,7 @@ def player_main():
 
 
 def _player(home, token):
-    monitor = xbmc.Monitor()
+    monitor = SkinMonitor()
 
     # awards (films with a TMDb id)
     tmdb_id = xbmc.getInfoLabel('VideoPlayer.UniqueID(tmdb)')

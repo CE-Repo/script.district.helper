@@ -1,5 +1,5 @@
 """The skin's one Python instance. Kodi starts an interpreter for every RunScript, which is slow, so all loops run here
-for the whole session: district_host.py in the main thread, the others as threads (TASKS).
+until Kodi quits or another skin is loaded: district_host.py in the main thread, the others as threads (TASKS).
 
 A window asks for its task with the include DS_PyRun: it sets district.run.<task> (1, or a value like "sub:3") and
 wakes this instance with NotifyAll(district.run,<task>); it starts this script only while no instance runs. A newer
