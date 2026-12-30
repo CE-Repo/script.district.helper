@@ -10,7 +10,7 @@ import re
 import xbmc
 import xbmcgui
 
-from district_common import HOME, Labels, RowStarts, info_labels, rpc
+from district_common import HOME, Labels, RowStarts, SkinMonitor, info_labels, rpc
 
 MAX = {'audio': 20, 'sub': 30}  # fixed items per list (DSOSD_AudioSlots / DSOSD_SubSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
@@ -379,7 +379,7 @@ def watch():
         return
     home.setProperty(LOCK, '1')
     try:
-        monitor = xbmc.Monitor()
+        monitor = SkinMonitor()
         seen = None
         _shown.clear()
         # another video: no streams of the old one during the first second

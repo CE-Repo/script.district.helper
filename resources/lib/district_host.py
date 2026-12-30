@@ -15,7 +15,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from district_common import HOME, Labels, info_labels, logger, open_image, put, rpc, window_labels
+from district_common import HOME, Labels, SkinMonitor, info_labels, logger, open_image, put, rpc, window_labels
 from district_service import RUN_LABELS, SENDER as RUN_SENDER  # the task requests
 import district_filmcolour
 import district_helpercache
@@ -497,7 +497,7 @@ class BackgroundBlur(MadePicture):
         return tile
 
 
-class Events(xbmc.Monitor):
+class Events(SkinMonitor):
     """Hands the windows' requests (NotifyAll(district.run,...)) to district_service.Tasks at once."""
 
     def __init__(self, tasks=None):
@@ -526,6 +526,8 @@ class Events(xbmc.Monitor):
 
 def main(tasks=None):
     """tasks: district_service.Tasks."""
+    if SkinMonitor().abortRequested():  # started while another skin took over
+        return
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)

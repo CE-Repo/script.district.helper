@@ -10,7 +10,7 @@ The scripts of [District](https://github.com/CE-Repo/skin.district), a skin for 
 
 `RunScript(script.district.helper,<script>[,<argument>...])` runs `main()` of `resources/lib/district_<script>.py`; `default.py` lists the scripts, the head of each file its arguments.
 
-`service` is the one instance that stays: it runs all loops (`district_host.py` and the tasks in `district_service.py`). The windows start it and ask it for tasks with the include `DS_PyRun` of the skin.
+`service` is the one instance that stays until Kodi quits or another skin is loaded: it runs all loops (`district_host.py` and the tasks in `district_service.py`). The windows start it and ask it for tasks with the include `DS_PyRun` of the skin.
 
 Settings are skin settings, and the caches stay in `addon_data/skin.district`. Windows, pictures and texts are in the skin; XML files named in the code are the skin's.
 

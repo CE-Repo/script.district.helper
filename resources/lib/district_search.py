@@ -19,7 +19,8 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from district_common import HOME, TMDBH, Labels, info_labels, loc, logger, put, read_items, rpc, write_items
+from district_common import (HOME, TMDBH, Labels, SkinMonitor, info_labels, loc, logger, put, read_items, rpc,
+                             write_items)
 
 log = logger('district_search')
 
@@ -412,7 +413,7 @@ def main():
     home.setProperty(LOCK, '1')
     home.clearProperty(PLAY)
     try:
-        monitor = xbmc.Monitor()
+        monitor = SkinMonitor()
         if home.getProperty(GENRE_COUNT) in ('', '0'):
             threading.Thread(target=genres, args=(home,), name='district_genres').start()
         search = Search(home)

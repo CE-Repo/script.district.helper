@@ -39,6 +39,20 @@ def loc(num):
     return xbmc.getLocalizedString(num)
 
 
+class SkinMonitor(xbmc.Monitor):
+    """The Monitor of the loops that run for the whole session: they end with Kodi and also when another skin is loaded,
+    which lacks their variables and must not get their settings. The skin starts them again when it comes back.
+
+    SKIN is fixed: an instance started while the skin changes already reads the new one."""
+    SKIN = 'skin.district'
+
+    def abortRequested(self):
+        return super().abortRequested() or xbmc.getSkinDir() != self.SKIN
+
+    def waitForAbort(self, timeout=-1):
+        return super().waitForAbort(timeout) or self.abortRequested()
+
+
 _batch = 0
 
 
