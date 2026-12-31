@@ -75,8 +75,8 @@ RATING_CHOICES = [
 # picture
 PLACE_ROWS = {
     'pill': ('district.pill', 'district.hero.hide.%s', 9630, [
-        ('res', 31131, 31924, 'resolution_l'), ('hdr', 31132, 31925, 'sun_l'), ('audio', 31133, 31926, 'audio_l'),
-        ('atmos', 'Dolby Atmos', 31927, 'surround_l'),
+        ('res', 31131, 31924, 'resolution_l'), ('hdr', 31132, 31925, 'sun_l'), ('stereo', '3D', 31194, 'stereo_l'),
+        ('audio', 31133, 31926, 'audio_l'), ('atmos', 'Dolby Atmos', 31927, 'surround_l'),
     ]),
     'pill2': ('district.pill2', 'district.hero.hide.%s', 9640, [
         ('runtime', 31134, 31928, 'clock_l'), ('age', 31135, 31929, 'age_l'), ('year', 31136, 31930, 'calendar_l'),

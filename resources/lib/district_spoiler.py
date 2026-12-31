@@ -13,7 +13,7 @@ import threading
 import xbmc
 import xbmcvfs
 
-from district_common import rpc
+from district_common import info_label, rpc
 
 SETTING = 'videolibrary.showunwatchedplots'
 PLOT, STILL = 1, 2  # its options "episode plot" and "episode thumb" (0: film plot)
@@ -57,7 +57,7 @@ class Stills:
         if not xbmc.getCondVisibility('Skin.HasSetting(district.spoiler.img) + Container.Content(episodes)'):
             self.done = None
             return
-        folder = xbmc.getInfoLabel('Container.FolderPath')
+        folder = info_label('Container.FolderPath')
         if folder == self.done:
             return
         self.done = folder

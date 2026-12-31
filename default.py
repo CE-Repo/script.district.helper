@@ -8,7 +8,7 @@ import sys
 
 import xbmc
 
-SCRIPTS = ('choose', 'ground', 'keyboard', 'next', 'owncolour', 'reset', 'service', 'slots', 'snow', 'spoiler')
+SCRIPTS = ('choose', 'ground', 'keyboard', 'letter', 'next', 'owncolour', 'reset', 'service', 'slots', 'snow', 'spoiler')
 
 if __name__ == '__main__':
     script = sys.argv[1] if len(sys.argv) > 1 else ''

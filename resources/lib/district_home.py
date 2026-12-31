@@ -348,7 +348,7 @@ CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the
 LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'ListItem.UniqueID(tmdb)',
             'ListItem.Title', 'ListItem.Year', 'ListItem.Property(tvshow.tmdb_id)', 'ListItem.TVShowTitle',
             'ListItem.Season', 'ListItem.Episode', 'ListItem.DBID')
-FOCUSED = Labels('DSPy_TickFocused', LISTITEM)
+FOCUSED = Labels('DSPy_TickFocused', LISTITEM, 99003)
 SET_FILMS = {}  # collection's library id -> (when read, TMDb id, title, year) of its first film
 SET_FILMS_TTL = 600
 # what one tick of the Home loop reads
@@ -359,7 +359,7 @@ TICK_LABELS = (('Container(%d).CurrentItem' % HERO,)
                   'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
                + ('$VAR[DSPy_HomeFront]', '$VAR[DSPy_HomeReady]', '$VAR[DSPy_HomeCard]', '$VAR[DSPy_HomeRowsLost]'))
-TICK_READ = Labels('DSPy_TickHome', TICK_LABELS)
+TICK_READ = Labels('DSPy_TickHome', TICK_LABELS, 99004)
 Look = namedtuple('Look', 'pos tmdb_id hero_type show_id show season episode path label uid hero_trailer ratings_src '
                           'service_id front ready card rows_lost')
 

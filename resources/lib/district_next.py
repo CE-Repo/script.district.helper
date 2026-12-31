@@ -11,7 +11,7 @@ from urllib.parse import quote
 import xbmc
 import xbmcvfs
 
-from district_common import folder_show, rpc
+from district_common import folder_show, info_label, info_labels, rpc
 
 KEYMAP = 'special://profile/keymaps/district_playnext.xml'
 # the keys work on with another skin too
@@ -53,7 +53,7 @@ def set_ratings(home, folder=''):
                 if home.getProperty(prop) != value:
                     home.setProperty(prop, value)
                     changed = True
-    if changed and folder and xbmc.getInfoLabel('Container.FolderPath') == folder:
+    if changed and folder and info_label('Container.FolderPath') == folder:
         xbmc.executebuiltin('Container.Refresh')
 
 
@@ -155,7 +155,7 @@ class Card:
 def play(action):
     focus = ' | '.join('Control.HasFocus(%d)' % view for view in VIEWS)
     if xbmc.getCondVisibility('Window.IsActive(videos) + !System.HasActiveModalDialog + !Player.HasMedia + [%s]' % focus):
-        episode = episode_id(path_for(*[xbmc.getInfoLabel(label) for label in LABELS]))
+        episode = episode_id(path_for(*info_labels(*LABELS)))
         if episode:
             rpc('Player.Open', {'item': {'episodeid': episode}, 'options': {'resume': True}})
             return

@@ -69,7 +69,7 @@ def hides(kind):
 SWITCHES = {
     'background': ['district.home.noambient', 'district.lib.noblur'],
     'display': ['district.title.text', 'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll',
-                'district.tag.scroll', 'district.tile.noscroll'],
+                'district.tag.scroll', 'district.tile.noscroll', 'district.lib.noversions'],
     'spotlight': ['district.hero.stay', 'district.hero.nobuttons', 'district.trailer', 'district.hero.desat'],
     'osd': hides('osd') + ['district.osd.text', 'district.osd.notitle', 'district.osd.noposter', 'district.osd.noslogan',
                            'district.osd.noscroll', 'district.osd.chapter', 'district.osd.pauseinfo',
@@ -86,8 +86,8 @@ SWITCHES = {
     'ratings': ['district.info.hide.ratings', 'district.home.hideratings', 'district.osd.hideratings', 'district.ratings.color',
                 'district.osd.ratings.color',
                 'district.rating.hide.top250'] + [rating_bool(key)[0] for key in RATING_DEFAULT],
-    'hero': hides('pill') + hides('pill2') + ['district.hero.show.stars', 'district.runtime.minutes',
-                                              'district.pill.yearonly'],
+    'hero': hides('pill') + hides('pill2') + ['district.hero.hide.version', 'district.hero.show.stars',
+                                              'district.runtime.minutes', 'district.pill.yearonly'],
 }
 STRINGS = {
     'colours': district_owncolour.settings('own') + ['district.card.clear'],
