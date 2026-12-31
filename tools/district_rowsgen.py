@@ -330,10 +330,10 @@ def rows_part():
 
 
 PILL = '''			<control type="button" id="{id}">
-				<include>DS_NavPillLook</include>
+				<include>DS_NavBarLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
 				<texturenofocus colordiffuse="$VAR[CustomMenu_Line{n}]">district/nav_line.png</texturenofocus>
-				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
+				<label>$VAR[DS_NavIconOwn]$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
 					<param name="lit" value="Control.HasFocus({id}) | [$EXP[CustomMenu{n}Active] + ![$EXP[DS_NavInBar]]]"/>

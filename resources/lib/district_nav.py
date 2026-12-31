@@ -20,15 +20,15 @@ import os
 import xbmc
 import xbmcvfs
 
-from district_common import Labels, loc, logger, put, skin_string
+from district_common import Labels, info_label, loc, logger, put, skin_string
 
 log = logger('district_nav')
 
-# as in Constants.xml: dl_nav_w, dl_nav_gap, dl_nav_search_w; the font is nav_28
+# as in Constants.xml: dl_nav_w, dl_nav_gap; the font is nav_26
 WIDTH = 1220
 GAP = 44
-SEARCH = 44        # the magnifier and its line
-FONT, SIZE = 'Inter-SemiBold.ttf', 28
+SEARCH = 31302     # the name of the search
+FONT, SIZE = 'DistrictNav-Medium.ttf', 26
 SPARE = 12         # Kodi may draw text a little wider
 VISIBLE = 5        # names on show at most, without the search
 MOVE_MAX = 511     # px, the sum of the slides in DS_NavMoves
@@ -37,6 +37,8 @@ NAV_NAMES = {'home': 31408, 'films': 31331, 'shows': 31332, 'livetv': 31201, 'we
              'musicvideos': 20389, 'pictures': 1, 'games': 15016, 'programs': 10001, 'videoaddons': 1037,
              'musicaddons': 1038, 'pictureaddons': 1039, 'gameaddons': 35049, 'favourites': 10134, 'files': 744}
 PLACES = len(NAV_NAMES)
+# their icons, characters of the font (tools/district_navfont.py)
+ICONS = dict(zip(('search',) + tuple(NAV_NAMES) + ('own',), map(chr, range(0xE001, 0xE001 + PLACES + 2))))
 OWN = 10
 PREFIX = 'district.nav.'
 NAMES = ('right', 'rightmove', 'rightgone', 'left', 'leftmove', 'leftgone', 'next')
@@ -123,14 +125,17 @@ class NavPages:
         if not keys[0]:  # never saved
             keys = list(NAV_NAMES)
         # 'search' was a button once: Weather stands in its place
-        names = [loc(NAV_NAMES.get(key, NAV_NAMES['weather'])) if shown else '' for shown, key in zip(on, keys)]
+        icons = {} if info_label('Skin.Font') == 'Arial' else ICONS
+        names = [icons.get(key if key in NAV_NAMES else 'weather', '') + loc(NAV_NAMES.get(key, NAV_NAMES['weather'])) if shown else ''
+                 for shown, key in zip(on, keys)]
+        own = [icons.get('own', '') + value if n % 2 else value for n, value in enumerate(own)]
         if (search, names, own) == self.last:
             return
         self.last = (search, names, own)
         items = [('p%d' % n, str(30 + n), name) for n, name in enumerate(names, 1) if name]
         items += [('o%d' % (n + 1), str(60001 + n), own[2 * n + 1]) for n in range(OWN) if own[2 * n]]
         widths = [self.width(name) for _key, _button, name in items]
-        count = shown_at_once(widths, SEARCH if search else 0)
+        count = shown_at_once(widths, self.width(icons.get('search', '') + loc(SEARCH)) if search else 0)
         last = len(items) - count   # where the last names begin
         shows = ['.%s.' % '.'.join(button for _key, button, _name in items[i:i + count]) for i in range(last + 1)]
 
