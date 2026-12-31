@@ -724,7 +724,7 @@ def season_bar(home, done):
     if not xbmc.getCondVisibility('Container.Content(episodes)'):
         home.clearProperty('district.seasons.open')
         return folder
-    if _int(count) < 2:
+    if _int(count) < 1:
         return done
     home.setProperty('district.seasons.open', season)
     home.setProperty('district.seasons.pos', str(_int(pos)))
