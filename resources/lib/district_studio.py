@@ -24,8 +24,8 @@ import district_home as mh  # TMDb cache, ratings / awards properties
 import district_next  # a show's next episode
 import district_facts  # names and facts of the focused item
 import district_spoiler  # blurred stills of unwatched episodes
-from district_common import (HOME, TMDBH, Labels, RowStarts, SkinMonitor, flag, info_labels, logger, open_image,
-                             put, window_labels)
+from district_common import (HOME, TMDBH, Labels, RowStarts, SkinMonitor, flag, info_label, info_labels, logger,
+                             open_image, put, read_all, window_labels)
 
 LIBRARY = 10025
 TOKEN = 'district.studio.token'
@@ -50,21 +50,20 @@ RT_SRC = 'district.rt.src'
 WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Home).Property(district.tmdb.timeout)')
 # video library: what each tick reads
 LIB_TICK = ('$VAR[DSPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.FolderPath', 'ListItem.Label',
+            'ListItem.UniqueID(tmdb)', 'Container.FolderPath',
             'Window(Home).Property(%s)' % RT_SRC) + WATCH_LABELS + district_next.Card.LABELS
-LIB_READ = Labels('DSPy_TickLibrary', LIB_TICK)
-REST_READ = Labels('DSPy_TickLibraryRest', ('$VAR[DSPy_LibRest]',) + district_next.Card.LABELS)
+LIB_READ = Labels('DSPy_TickLibrary', LIB_TICK, 99005)
+REST_READ = Labels('DSPy_TickLibraryRest', ('$VAR[DSPy_LibRest]',) + district_next.Card.LABELS, 99006)
 # info dialog: what each tick reads
 INFO_TICK = ('$VAR[DSPy_InfoTop]', 'System.CurrentControlId', '$VAR[DSPy_InfoRowGone]') + WATCH_LABELS
 INFO_READ = Labels('DSPy_TickInfo', INFO_TICK)
 # info dialog: read when the focus rests
 ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListItem.Studio', 'ListItem.Writer',
                'ListItem.Director', 'ListItem.Property(birthday)', 'ListItem.Property(deathday)')
-ITEM_READ = Labels('DSPy_TickInfoItem', ITEM_LABELS)
-# Window.IsTopMost only knows dialogs, so DSPy_LibFront is Window.IsActive(videos) without a modal dialog. LIB_ITEM:
+ITEM_READ = Labels('DSPy_TickInfoItem', ITEM_LABELS, 99007)
+# Window.IsTopMost only knows dialogs, so DSPy_LibFront is Window.IsActive(videos) without a modal dialog. LIB_TYPES:
 # as $EXP[VidInfo_RLib]
-LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
-            ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)'
-            ' | String.IsEqual(ListItem.DBType,set)]')
+LIB_TYPES = ('movie', 'tvshow', 'season', 'episode', 'set')
 SET_LIST = 9662  # hidden list: the first film of a collection
 # (list id, id of the group around it) in the default order; the chosen one: rows_in_order. The cast has two lists,
 # TMDb's and Kodi's own, and shows one of them
@@ -286,7 +285,7 @@ def show_death_place(home, person):
         except Exception as exc:
             logger('district_studio')('death place: %s' % exc, xbmc.LOGWARNING)
             place = ''
-        if xbmc.getInfoLabel('ListItem.UniqueID(tmdb)') != person:
+        if info_label('ListItem.UniqueID(tmdb)') != person:
             return
     home.setProperty('district.person.place', place)
     home.setProperty('district.person.place.id', person)
@@ -313,19 +312,17 @@ class ViewMemory:
         self.plugin = ''    # plugin of that folder ('' outside add-ons)
         self.loading = False
 
-    def check(self):
-        """True while it matters to look again soon. self.loading: check again next tick."""
+    def check(self, path):
+        """path: the open folder. True while it matters to look again soon. self.loading: check again next tick."""
         self.loading = xbmc.getCondVisibility('Container.IsUpdating')
         if self.loading:
             return True
-        path = xbmc.getInfoLabel('Container.FolderPath')
         if path == self.done:
             return bool(self.plugin)
         self.done = path
-        self.plugin = xbmc.getInfoLabel('Container.PluginName')  # only on a new folder
+        self.plugin, content = info_labels('Container.PluginName', 'Container.Content')  # only on a new folder
         if self.plugin:
-            content = xbmc.getInfoLabel('Container.Content') or 'none'
-            view = xbmc.getInfoLabel('Skin.String(district.view.%s.%s)' % (self.plugin, content))
+            view = xbmc.getInfoLabel('Skin.String(district.view.%s.%s)' % (self.plugin, content or 'none'))
             if view.isdigit() and not xbmc.getCondVisibility('Control.IsVisible(%s)' % view):
                 xbmc.executebuiltin('Container.SetViewMode(%s)' % view)
         skip_parent()
@@ -658,12 +655,12 @@ class LibRatings:
         self.fetch.stop()
         return ratings
 
-    def tick(self, now, read=True):
-        """True while the ratings are awaited. read=False: the focus has not moved since the last tick."""
-        if read:
-            current = mh.listitem_item() if xbmc.getCondVisibility(LIB_ITEM) else None
+    def tick(self, now, dbtype=None):
+        """True while the ratings are awaited. dbtype: the type of the item that has got the focus since the last tick."""
+        if dbtype is not None:
+            current = mh.listitem_item() if dbtype in LIB_TYPES else None
             self.focused = current is not None
-            self.is_set = self.focused and xbmc.getInfoLabel('ListItem.DBType') == 'set'
+            self.is_set = dbtype == 'set'
             if self.fetch.busy and (current is None or current[0] != self.fetch.key):
                 self.fetch.stop()
             if current is None:
@@ -750,7 +747,6 @@ def videos():
     stills = district_spoiler.Stills(home, open_image, logger('district_spoiler'))
     facts = district_facts.Facts(home)
     upnext = district_next.Card(home)
-    info = xbmc.getInfoLabel
     away = 0.0
     tick_at = activity = time.time()
     token_at = 0.0
@@ -774,15 +770,16 @@ def videos():
             dt, tick_at = now - tick_at, now
             if resting:
                 # new episodes, or another item in focus without a key press: no rest
-                rest, *card = REST_READ.read()
+                (rest, *card), checked = read_all(REST_READ, district_facts.CHECK)
                 if rest == '1' and not upnext.due(card):
-                    if facts.wait(monitor, mh.IDLE_TICK, district_facts.REST_LOOK):
+                    if facts.wait(monitor, mh.IDLE_TICK, checked, district_facts.REST_LOOK):
                         break
                     continue
                 resting = False
                 library.clearProperty(mh.PAUSE)
                 activity = now
-            topmost, file_path, folder, label, rt_src, helper_id, timeout_id, *card = LIB_READ.read()
+            library_now, checked = read_all(LIB_READ, district_facts.CHECK)
+            topmost, file_path, folder, label, item_uid, at, rt_src, helper_id, timeout_id, *card = library_now
             topmost = topmost == '1'
             # in front implies active: the second condition only when the first is false
             if topmost or xbmc.getCondVisibility('Window.IsActive(videos)'):
@@ -800,29 +797,28 @@ def videos():
                     settled = True
                     upnext.check(card)
                     bar_folder = season_bar(home, bar_folder)
-                    at = xbmc.getInfoLabel('Container.FolderPath')
                     if at != sets_folder:
                         sets_folder = at
                         if at.startswith(('videodb://movies', 'library://video')):
                             threading.Thread(target=district_next.set_ratings, args=(home, at), daemon=True).start()
                     stills.check()
-                    if views.check():  # a new folder: its saved view
+                    if views.check(at):  # a new folder: its saved view
                         activity = now
                     views_hot = views.loading or bool(views.plugin)
                     ratings_on = xbmc.getCondVisibility(RATINGS_ON)
-                    uid = info('ListItem.UniqueID(tmdb)') if ratings_on else ''
-                    lib_wait = ratings_on and lib.tick(now)
+                    uid = item_uid if ratings_on else ''
+                    lib_wait = ratings_on and lib.tick(now, card[0])
                 else:
                     if upnext.check(card):
                         activity = now
                     if views.loading:
-                        views.check()
+                        views.check(at)
                         views_hot = views.loading or bool(views.plugin)
                     if ratings_on and lib.focused and not lib_wait and rt_src != 'lib':
                         # the Home loop wrote over this item's ratings
                         lib_wait = lib.again(now)
                     if lib_wait:
-                        lib_wait = lib.tick(now, read=False)
+                        lib_wait = lib.tick(now)
                 if settled and ratings_on:
                     watch.tick(uid, helper_id, timeout_id)
                 if settled and facts.tick():
@@ -835,7 +831,7 @@ def videos():
                 if not xbmc.getCondVisibility(mh.FANART_CYCLE):
                     library.setProperty(mh.PAUSE, 'True')
                 lib.cache.save()
-            if facts.wait(monitor, mh.TICK if now - activity < IDLE_AFTER else mh.IDLE_TICK):
+            if facts.wait(monitor, mh.TICK if now - activity < IDLE_AFTER else mh.IDLE_TICK, checked):
                 break
     finally:
         lib.close()

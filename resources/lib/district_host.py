@@ -63,14 +63,14 @@ HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET)
                   BLUR_SOURCE_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL, district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
-TICK_READ = Labels('DSPy_TickHost', HOME_LABELS + RUN_LABELS + district_filmcolour.LABELS)
+TICK_READ = Labels('DSPy_TickHost', HOME_LABELS + RUN_LABELS + district_filmcolour.LABELS, 99001)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
                                                                for kind in ('', 'tvshow.') for i in range(11)))
 FANART_READ = Labels('DSPy_TickFanart', FANART_LABELS)
 # the focused item, read after them
 ITEM_LABELS = ('Art(fanart)', 'Art(tvshow.fanart)', 'UniqueID(tmdb)', 'DBType', 'TvShowDBID', 'Art(fanart1)',
                'Art(tvshow.fanart1)', 'Label')
-ITEM_READ = Labels('DSPy_TickItem', ('ListItem.' + name for name in ITEM_LABELS))
+ITEM_READ = Labels('DSPy_TickItem', ('ListItem.' + name for name in ITEM_LABELS), 99002)
 
 
 class OnlineFanart:

@@ -117,19 +117,41 @@ def wait_for_skin():
 _turn = threading.Lock()
 
 
+# What belongs to a list is read by Kodi's main thread: getInfoLabel reads in the script's own, and Kodi crashes or hangs
+# when it is just emptying that list (often in Kodi 22 RC2, xbmc issue 30629). getCondVisibility is safe, as it stops
+# the main thread first.
+LISTS = ('ListItem', 'Container')
+
+
+def main_labels(labels):
+    """The values of info labels, all read by Kodi's main thread at the same moment: it takes until the next picture.
+    No $VAR[...]: see Labels."""
+    values = rpc('XBMC.GetInfoLabels', {'labels': labels})
+    return [values.get(label, '') for label in labels]
+
+
 def info_label(label):
-    """One info label with a skin variable ($VAR[...]): the only safe way to read it."""
+    """One info label: the only safe way to read one of a list or one with a skin variable ($VAR[...]). A variable that
+    looks at a list belongs in a Labels(...) with a control."""
+    if label.startswith(LISTS):
+        return main_labels([label])[0]
     wait_for_skin()
     with _turn:
         return xbmc.getInfoLabel(label)
 
 
 def info_labels(*labels):
-    """The values of several info labels from one getInfoLabel call, as each call takes Kodi's GUI lock. No commas or
-    square brackets in a label, except $VAR[name]. Conditions are read through the DSPy_* variables of
-    Includes_District.xml, which hold 1 while true."""
+    """The values of several info labels from one call, as each takes Kodi's GUI lock; those of a list come from one call
+    of their own (see LISTS). No commas or square brackets in a label, except $VAR[name]. Conditions are read through
+    the DSPy_* variables of Includes_District.xml, which hold 1 while true."""
     if not labels:
         return []
+    lists = [label for label in labels if label.startswith(LISTS)]
+    if lists:
+        values = dict(zip(lists, main_labels(lists)))
+        others = [label for label in labels if label not in values]
+        values.update(zip(others, info_labels(*others)))
+        return [values[label] for label in labels]
     read = info_label if any(label.startswith('$') for label in labels) else xbmc.getInfoLabel
     values = read(SEP.join(label if label.startswith('$') else '$INFO[%s]' % label for label in labels)).split(SEP)
     if len(values) != len(labels):  # a value contained the separator: read them one by one
@@ -142,13 +164,18 @@ class Labels:
     district_labelsgen.py): Kodi takes its text apart only once, that of info_labels() with every call.
 
     The variable starts with the key of its labels. With another one (not made again after a change, or another skin
-    is loaded) they are read by info_labels()."""
+    is loaded) they are read by info_labels().
+
+    control: for labels of a list and variables that look at one (see LISTS). Their text is not a variable but that of
+    a hidden label with this id in the library, on Home and in the info dialog (<include>DSPy_Labels</include>):
+    asked for it, Kodi's main thread puts it together. With another window on top they are read by info_labels()."""
     SEP = '\ue01f'  # SEP is not allowed in XML; no text contains this one either
     made = []
 
-    def __init__(self, name, labels):
+    def __init__(self, name, labels, control=0):
         self.name = name
         self.labels = tuple(labels)
+        self.control = control
         self.key = ''  # made with the first use
         self.stale = False
         self.made.append(self)
@@ -159,19 +186,28 @@ class Labels:
         return self.key
 
     def text(self):
-        """The value of the variable."""
+        """The value of the variable or the text of the hidden label."""
         return self.SEP.join((self.make_key(),) + tuple(label if label.startswith('$') else '$INFO[%s]' % label
                                                  for label in self.labels))
 
     def read(self):
         """The values of the labels, in their order."""
-        key, *values = info_label('$VAR[%s]' % self.name).split(self.SEP)
+        return read_all(self)[0] if self.control else self.values(info_label('$VAR[%s]' % self.name))
+
+    def values(self, text):
+        key, *values = text.split(self.SEP)
         if key == (self.key or self.make_key()) and len(values) == len(self.labels):
             return values
         if key and key != self.key and not self.stale:
             self.stale = True
             xbmc.log('%s is out of date: run district_labelsgen.py' % self.name, xbmc.LOGWARNING)
         return info_labels(*self.labels)
+
+
+def read_all(*made):
+    """The values of several Labels with a control from one call, as each call waits for Kodi's next picture."""
+    texts = main_labels(['Control.GetLabel(%d)' % labels.control for labels in made])
+    return [labels.values(text) for labels, text in zip(made, texts)]
 
 
 def flag(name):

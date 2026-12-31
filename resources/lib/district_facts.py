@@ -12,13 +12,13 @@ from urllib.parse import quote
 
 import xbmc
 
-from district_common import TMDBH, Labels, flag, folder_show, info_labels, rpc
+from district_common import TMDBH, Labels, folder_show, info_labels, rpc
 from district_helpercache import NAMES as SAVED, cache as helper_cache
 
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
           'ListItem.Country')
 LIST = ('Container.FolderPath', 'Container.NumItems', 'Container.TotalUnWatched')
-CHECK = Labels('DSPy_TickFacts', LABELS + LIST)
+CHECK = Labels('DSPy_TickFacts', LABELS + LIST, 99008)
 NAMED = ('ListItem.Director', 'ListItem.Writer', 'ListItem.Cast(comma)')
 ONE = ('director1', 'cast1', 'writer1', 'country1')
 SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
@@ -42,7 +42,8 @@ TITLE = ('ListItem.UniqueID(tmdb)', 'ListItem.TVShowTitle', 'ListItem.Title', 'L
          'ListItem.Episode')
 KEEP_LABELS = (LABELS[:5] + TITLE + ('$VAR[VidView_SvcOn]', 'Window(Home).Property(TMDbHelper.IsUpdating)')
                + tuple(SERVICE.values()))
-KEEP_READ = Labels('DSPy_TickNames', KEEP_LABELS)
+KEEP_READ = Labels('DSPy_TickNames', KEEP_LABELS, 99009)
+SVC_AT = 5 + len(TITLE)     # the place of $VAR[VidView_SvcOn]
 
 
 def saved_key(dbtype, tmdb_id, show, title, year, season, episode):
@@ -172,11 +173,12 @@ class Facts:
         self.due = False
         self.list = None
 
-    def wait(self, monitor, seconds, look=LOOK):
-        """waitForAbort(seconds) that handles a newly focused item meanwhile."""
+    def wait(self, monitor, seconds, values, look=LOOK):
+        """waitForAbort(seconds) that handles a newly focused item meanwhile. values: what CHECK has read just before;
+        the caller reads it again afterwards."""
         end, item = time.time() + seconds, self.item
         while True:
-            self.check()
+            self.check(values)
             if self.item != item:
                 look = LOOK
             left = end - time.time()
@@ -184,6 +186,9 @@ class Facts:
                 return monitor.abortRequested()
             if monitor.waitForAbort(min(look, left)):
                 return True
+            if time.time() >= end:
+                return False
+            values = CHECK.read()
 
     def count(self, folder, items, left):
         """Counts an add-on's list: Kodi counts "next page" and TMDb Helper's "Groups" as unwatched titles."""
@@ -210,8 +215,8 @@ class Facts:
         self.home.setProperty('district.list.items', items)
         self.home.setProperty('district.list.for', folder)
 
-    def check(self):
-        *item, country, folder, items, left = CHECK.read()
+    def check(self, values):
+        *item, country, folder, items, left = values
         if (folder, items, left) != self.list:
             self.count(folder, items, left)
         item, now = tuple(item), time.time()
@@ -288,19 +293,17 @@ class Facts:
             if names and names.get(key):
                 facts[key + '1'] = names[key]
 
-    def keep(self):
+    def keep(self, values):
         """Keeps the service's names. It writes them one by one, so only when two looks in a row find the same."""
         if not self.key:
             return
-        values = KEEP_READ.read()
-        at = 5 + len(TITLE)
-        if tuple(values[:5]) != self.item or saved_key(self.item[0], *values[5:at]) != self.key:
+        if tuple(values[:5]) != self.item or saved_key(self.item[0], *values[5:SVC_AT]) != self.key:
             return
-        on, updating = values[at:at + 2]
+        on, updating = values[SVC_AT:SVC_AT + 2]
         if on != '1' or updating:
             self.seen = None
             return
-        found = {key: first(value) for key, value in zip(SERVICE, values[at + 2:]) if key in self.asked}
+        found = {key: first(value) for key, value in zip(SERVICE, values[SVC_AT + 2:]) if key in self.asked}
         found = {key: name for key, name in found.items() if name}
         if found != self.seen:
             self.seen = found
@@ -316,18 +319,22 @@ class Facts:
         self.key = ''
 
     def tick(self):
-        self.keep()
+        if not self.key and not self.until:
+            return False
+        values = KEEP_READ.read()
+        self.keep(values)
         if not self.until:
             return False
         now = time.time()
         if now > self.until:
             self.until = 0.0
-        elif flag('VidView_SvcOn'):
+        elif values[SVC_AT] == '1':
+            names = dict(zip(SERVICE, values[SVC_AT + 2:]))
             facts = self.cache.get(self.item, {})
             facts['asked'] = '1'
             self.until = min(self.until, now + LATE)
             for key in list(self.missing):
-                name = first(xbmc.getInfoLabel(SERVICE[key]))
+                name = first(names[key])
                 if name:
                     self.home.setProperty('district.facts.%s1' % key, name)
                     self.home.clearProperty('district.facts.none')

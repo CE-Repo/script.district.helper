@@ -7,7 +7,7 @@ import unicodedata
 
 import xbmc
 
-from district_common import builtin, info_labels
+from district_common import builtin, info_label, info_labels
 
 VIEWS = (500, 501, 503, 505, 509, 504, 508, 50)  # those with the bar (DS_LetterBarOn in Includes_Views.xml)
 STEP = 24  # labels read with one call
@@ -56,7 +56,7 @@ def main(args):
     view = next((view for view in VIEWS if xbmc.getCondVisibility('Control.IsVisible(%d)' % view)), None)
     if not letter or view is None:
         return
-    count = xbmc.getInfoLabel('Container(%d).NumAllItems' % view)
+    count = info_label('Container(%d).NumAllItems' % view)
     count = int(count) if count.isdigit() else 0
     start = 1 if xbmc.getCondVisibility('Container(%d).HasParent' % view) else 0  # ".."
     if count <= start:
