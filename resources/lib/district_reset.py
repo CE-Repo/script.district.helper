@@ -85,7 +85,7 @@ SWITCHES = {
     'inforows': hides('info') + hides('pinfo') + [PLACE_LAND % key for key in PLACE_FORMATS],
     'ratings': ['district.info.hide.ratings', 'district.home.hideratings', 'district.osd.hideratings', 'district.ratings.color',
                 'district.osd.ratings.color',
-                'district.rating.hide.top250'] + [rating_bool(key)[0] for key in RATING_DEFAULT],
+                'district.rating.tmdb2', 'district.rating.hide.top250'] + [rating_bool(key)[0] for key in RATING_DEFAULT],
     'hero': hides('pill') + hides('pill2') + ['district.hero.hide.version', 'district.hero.show.stars',
                                               'district.runtime.minutes', 'district.pill.yearonly',
                                               'district.badge.text'],

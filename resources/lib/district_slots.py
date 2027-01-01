@@ -67,9 +67,9 @@ RATING_TILES = 9600  # the tile of place n is RATING_TILES + n
 RATING_CHOICES = [
     ('imdb', 'IMDb', 'color/imdb', 31891), ('tmdb', 'TMDb / Kodi', 'color/tmdb', 31891),
     ('rottentomatoes', 'Rotten Tomatoes', 'color/rtfresh', 31892), ('popcorn', 'Popcornmeter', 'color/popcorn', 31891),
-    ('metacritic', 'Metacritic', 'color/metacritic', 31892), ('metacriticuser', 31885, 'metacriticuser_m', 31891),
+    ('metacritic', 'Metacritic', 'color/metacritic', 31892), ('metacriticuser', 31885, 'color/metacriticuser', 31891),
     ('trakt', 'Trakt', 'color/trakt', 31891), ('letterboxd', 'Letterboxd', 'color/letterboxd', 31891),
-    ('rogerebert', 'Roger Ebert', 'rogerebert_m', 31892), ('myanimelist', 'MyAnimeList', 'color/mal', 31893),
+    ('rogerebert', 'Roger Ebert', 'color/rogerebert', 31892), ('myanimelist', 'MyAnimeList', 'color/mal', 31893),
 ]
 # rows of places: order prefix, hide setting, tile of place n = tiles + n, default order: key, name, what it shows,
 # picture
@@ -811,7 +811,9 @@ def rating(place):
     if not 1 <= place <= RATING_MAX:
         return
     chosen = rating_chosen()[:RATING_MAX]
-    place = place_choose(place, chosen, [(key, name, who, 'district/ratings/%s.png' % picture)
+    two = xbmc.getCondVisibility('Skin.HasSetting(district.rating.tmdb2)')  # the second picture of TMDb
+    place = place_choose(place, chosen, [(key, name, who, 'district/ratings/%s%s.png'
+                                          % (picture, '2' if two and key == 'tmdb' else ''))
                                          for key, name, picture, who in RATING_CHOICES])
     if place:
         rating_choose(chosen)
