@@ -331,8 +331,8 @@ def rows_part():
 
 PILL = '''			<control type="button" id="{id}">
 				<include>DS_NavBarLook</include>
-				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus colordiffuse="$VAR[CustomMenu_Line{n}]">district/nav_line.png</texturenofocus>
+				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line_bar.png</texturefocus>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line{n}]">district/nav_line_bar.png</texturenofocus>
 				<label>$VAR[DS_NavIconOwn]$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
