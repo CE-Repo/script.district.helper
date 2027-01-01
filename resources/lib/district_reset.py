@@ -87,7 +87,8 @@ SWITCHES = {
                 'district.osd.ratings.color',
                 'district.rating.hide.top250'] + [rating_bool(key)[0] for key in RATING_DEFAULT],
     'hero': hides('pill') + hides('pill2') + ['district.hero.hide.version', 'district.hero.show.stars',
-                                              'district.runtime.minutes', 'district.pill.yearonly'],
+                                              'district.runtime.minutes', 'district.pill.yearonly',
+                                              'district.badge.text'],
 }
 STRINGS = {
     'colours': district_owncolour.settings('own') + ['district.card.clear'],

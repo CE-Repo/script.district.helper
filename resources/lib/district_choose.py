@@ -100,6 +100,7 @@ ROWS = {
     '9621': ((31876, 31877), [(31882, {'district.ratings.color': True}), (31881, {'district.ratings.color': False})]),
     '9652': (31134, [(31418, {'district.runtime.minutes': False}), (31419, {'district.runtime.minutes': True})]),
     '9653': (31136, [(31157, {'district.pill.yearonly': False}), (31156, {'district.pill.yearonly': True})]),
+    '9646': (31819, [(31280, {'district.badge.text': False}), (S_TEXT, {'district.badge.text': True})]),
 }
 # lists with a preview; for an OSD the name of its colours
 PREVIEW = {'9573': 'osdown', '9560': 'mosdown', '9599': 'seekown', '9501': 'osdown', '9578': 'mosdown', '9570': 'seekown',
