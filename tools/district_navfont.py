@@ -70,14 +70,13 @@ SHAPES = (
 # the buttons of the spotlight and the info pages: first an empty character as wide as GAP, then icons that end with their
 # stroke, as they also stand alone (TitleBtn_C_... in Includes_TitleButtons.xml)
 SAME = dict(SHAPES)
-DOTS = ''.join('M%s 12h1.8M%s 11.1v1.8M%s 11.36l1.28 1.28M%s 12.64l1.28-1.28' % (x - .9, x, x - .64, x - .64) for x in (4, 12, 20))
 BUTTONS = (
     ('play', 'M5.5 3L20 12L5.5 21Z'),
     ('folder', SAME['files']),
     ('again', 'M3 12a9 9 0 1 0 9-9a9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5'),
     ('clapper', SAME['films']),
-    ('info', circle(12, 12, 10) + 'M12 16.5V11.5M12 7.8h.01'),
-    ('more', DOTS),
+    ('info', rect(2, 3.5, 20, 17, 2.5) + 'M6.5 8.5v7M11 9h6.5M11 15h4.5'),
+    ('more', 'M4 4l8 8-8 8M12 4l8 8-8 8'),
     ('stack', SAME['programs']),
     ('playlist', 'M3 5h17M3 11.5h10M3 18h7M15 12.5L21.5 16.5L15 20.5Z'),
     ('tv', SAME['shows']),
