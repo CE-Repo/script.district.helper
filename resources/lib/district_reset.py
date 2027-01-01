@@ -81,7 +81,8 @@ SWITCHES = {
     'online': ['district.search.field', 'district.kb.nosuggest', 'district.tmdbh.off'],
     'weather': ['district.rain'],
     'menu': ['HideMenu.Search'] + [name for name, _hides in NAV_BOOL.values()]
-            + ['district.clock.noday', 'district.clock.nodate', 'district.clock.noweather'],
+            + ['district.clock.noday', 'district.clock.nodate', 'district.clock.noweather',
+               'district.menu.noicons', 'district.nav.side'],
     'inforows': hides('info') + hides('pinfo') + [PLACE_LAND % key for key in PLACE_FORMATS],
     'ratings': ['district.info.hide.ratings', 'district.home.hideratings', 'district.osd.hideratings', 'district.ratings.color',
                 'district.osd.ratings.color',
