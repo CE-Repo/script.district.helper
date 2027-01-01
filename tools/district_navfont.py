@@ -1,11 +1,11 @@
-"""Builds fonts/DistrictNav-SemiBold.ttf of the skin: DistrictCaps SemiBold (the titles of the rows) with the icons of the menu bar and of the buttons as
+"""Builds fonts/DistrictNav-Medium.ttf of the skin: DistrictCaps Medium (also the clock) with the icons of the menu bar and of the buttons as
 characters from U+E001 on. As characters they stand on the line of the text, take its colour and widen the button.
 
 The shapes are drawn on a grid of 24 x 24 as those of Lucide (ISC License, https://lucide.dev), which many of them follow.
 Each is then brought to the same height, with the same stroke.
 
 Run it after every change here (outside Kodi):
-  python3 tools/district_navfont.py ../skin.district/fonts/DistrictCaps-SemiBold.ttf ../skin.district/fonts/DistrictNav-SemiBold.ttf
+  python3 tools/district_navfont.py ../skin.district/fonts/DistrictCaps-Medium.ttf ../skin.district/fonts/DistrictNav-Medium.ttf
 """
 import math
 import re
@@ -14,7 +14,7 @@ import sys
 
 SIZE = 26           # font size in the menu bar (nav_26)
 HEIGHT = 20         # px of every icon, with its stroke
-STROKE = 2.6        # px
+STROKE = 2.25       # px, a little thinner than the stems of the letters
 WIDEST = 24.5       # px: a wider one is made smaller (the gamepad)
 GAP = 8             # px from the icon to the name
 CAPS = 0.727        # height of the capitals, in em: the icons are centred on it
@@ -280,8 +280,8 @@ def names(table):
         platform, encoding, lang, num, size, at = struct.unpack('>6H', table[6 + 12 * n:18 + 12 * n])
         if (platform, encoding, lang) == (3, 1, 0x409) and num in (0, 5, 13, 14):
             kept[num] = table[start + at:start + at + size]
-    for num, text in ((1, 'District Nav SemiBold'), (2, 'Regular'), (3, 'DistrictNav-SemiBold'), (4, 'District Nav SemiBold'),
-                      (6, 'DistrictNav-SemiBold')):
+    for num, text in ((1, 'District Nav Medium'), (2, 'Regular'), (3, 'DistrictNav-Medium'), (4, 'District Nav Medium'),
+                      (6, 'DistrictNav-Medium')):
         kept[num] = text.encode('utf-16-be')
     records, texts = b'', b''
     for num in sorted(kept):
