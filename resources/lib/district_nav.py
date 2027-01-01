@@ -56,6 +56,11 @@ LABELS = Labels('DSPy_TickNav', ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav
     + tuple('Skin.String(CustomMenu.%d.%s)' % (n, name) for n in range(1, OWN + 1) for name in ('Path', 'Label')))
 
 
+def capitals(text):
+    """as Kodi draws them (style uppercase of nav_26 in Font.xml): letter by letter, so that ß stays"""
+    return ''.join(c.upper() if len(c.upper()) == 1 else c for c in text)
+
+
 def shown_at_once(widths, first, limit=WIDTH - SPARE):
     """How many names fit anywhere in a row, VISIBLE at most. first: what the first ones need besides (the search)."""
     for count in range(min(VISIBLE, len(widths)), 1, -1):
@@ -108,7 +113,7 @@ class NavPages:
                 if self.font is None:
                     from PIL import ImageFont
                     self.font = ImageFont.truetype(os.path.join(xbmcvfs.translatePath('special://skin/fonts/'), FONT), SIZE)
-                self.known[text] = self.font.getlength(text)
+                self.known[text] = self.font.getlength(capitals(text))
             except Exception as exc:
                 log('no text widths (%s)' % exc)
                 return len(text) * SIZE * 0.62  # wide letters

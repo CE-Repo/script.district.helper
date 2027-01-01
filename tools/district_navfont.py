@@ -1,5 +1,5 @@
-"""Builds fonts/DistrictNav-Medium.ttf of the skin: Inter Medium with the icons of the menu bar as characters from
-U+E001 on. As characters they stand on the line of the text, take its colour and widen the button.
+"""Builds fonts/DistrictNav-Medium.ttf of the skin: Inter Medium with the icons of the menu bar and of the buttons as
+characters from U+E001 on. As characters they stand on the line of the text, take its colour and widen the button.
 
 The shapes are drawn on a grid of 24 x 24 as those of Lucide (ISC License, https://lucide.dev), which many of them follow.
 Each is then brought to the same height, with the same stroke.
@@ -16,7 +16,7 @@ SIZE = 26           # font size in the menu bar (nav_26)
 HEIGHT = 20         # px of every icon, with its stroke
 STROKE = 2.3        # px
 WIDEST = 24.5       # px: a wider one is made smaller (the gamepad)
-GAP = 7             # px from the icon to the name
+GAP = 11            # px from the icon to the name
 CAPS = 0.727        # height of the capitals, in em: the icons are centred on it
 FIRST = 0xE001
 STEP = 12           # degrees per point of a curve
@@ -64,6 +64,34 @@ SHAPES = (
     ('files', 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13'
               'a2 2 0 0 0 2 2Z'),
     ('own', star(14.5, 9.5, 7.5, .45) + 'M2 22L7 17M2 15.5l3-3M8.5 22l3-3'),
+)
+
+# the buttons of the spotlight and the info pages: first an empty character as wide as GAP, then icons that end with their
+# stroke, as they also stand alone (TitleBtn_C_... in Includes_TitleButtons.xml)
+SAME = dict(SHAPES)
+DOTS = ''.join('M%s 12h1.8M%s 11.1v1.8M%s 11.36l1.28 1.28M%s 12.64l1.28-1.28' % (x - .9, x, x - .64, x - .64) for x in (4, 12, 20))
+BUTTONS = (
+    ('play', 'M5.5 3L20 12L5.5 21Z'),
+    ('folder', SAME['files']),
+    ('again', 'M3 12a9 9 0 1 0 9-9a9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5'),
+    ('clapper', SAME['films']),
+    ('info', circle(12, 12, 10) + 'M12 16.5V11.5M12 7.8h.01'),
+    ('more', DOTS),
+    ('stack', SAME['programs']),
+    ('playlist', 'M3 5h17M3 11.5h10M3 18h7M15 12.5L21.5 16.5L15 20.5Z'),
+    ('tv', SAME['shows']),
+    ('camera', rect(2, 5, 14, 14, 2) + 'M16 11L22 7V17L16 13'),
+    ('star', SAME['favourites']),
+    ('similar', rect(8, 8, 14, 14, 2) + 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'),
+    ('film', rect(3, 3, 18, 18, 2) + 'M8 3v18M16 3v18M3 9h5M3 15h5M16 9h5M16 15h5'),
+    ('picture', SAME['pictures']),
+    ('landscape', rect(2, 5, 20, 14, 2)),
+    ('refresh', 'M21 12a9 9 0 1 1-9-9a9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5'),
+    ('tag', 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0'
+            'l6.58-6.58a2.426 2.426 0 0 0 0-3.42ZM7.5 7.5h.01'),
+    ('edit', 'M4 20L5 15.5L16.5 4a2.1 2.1 0 0 1 3.5 3.5L8.5 19ZM14 6.5L17.5 10'),
+    ('sparkle', 'M10 3L12 9L18 11L12 13L10 19L8 13L2 11L8 9ZM19 16.5v5M16.5 19h5'),
+    ('caption', 'M3 5h18M3 12h12M3 19h15'),
 )
 
 
@@ -164,7 +192,7 @@ def outlines(path):
     drawn = lines(path)
     every = [p for points, _closed in drawn for p in points]
     wide, high = [max(p[k] for p in every) - min(p[k] for p in every) for k in (0, 1)]
-    scale = min((HEIGHT - STROKE) / high, (WIDEST - STROKE) / wide) / (STROKE / 2)
+    scale = min((HEIGHT - STROKE) / max(high, 1), (WIDEST - STROKE) / wide) / (STROKE / 2)
     for points, closed in drawn:
         points = [(x * scale, y * scale) for x, y in points]
         if closed:
@@ -176,7 +204,7 @@ def outlines(path):
     return found
 
 
-def glyph(path, upm):
+def glyph(path, upm, gap=GAP):
     """(data, advance width, left side bearing, points, contours) of an icon."""
     scale = upm / SIZE * STROKE / 2
     shapes = outlines(path)
@@ -196,7 +224,7 @@ def glyph(path, upm):
     for values in (xs, ys):
         data += struct.pack('>%dh' % len(values), *[v - (values[n - 1] if n else 0) for n, v in enumerate(values)])
     data += b'\0' * (-len(data) % 4)
-    return data, max(xs) + round(GAP / SIZE * upm), 0, len(every), len(shapes)
+    return data, max(xs) + round(gap / SIZE * upm), 0, len(every), len(shapes)
 
 
 def characters(table):
@@ -264,6 +292,9 @@ def checksum(data):
     return sum(struct.unpack('>%dI' % (len(data) // 4), data)) & 0xFFFFFFFF
 
 
+EVERY = [shape + (GAP,) for shape in SHAPES] + [('gap', '', GAP)] + [shape + (0,) for shape in BUTTONS]
+
+
 def build(font):
     tables = {}
     for n in range(struct.unpack('>H', font[4:6])[0]):
@@ -279,14 +310,14 @@ def build(font):
     places[-1] = len(glyf)
     chars = characters(bytes(tables[b'cmap']))
     most_points, most_contours = struct.unpack('>HH', maxp[6:10])
-    for n, (_name, path) in enumerate(SHAPES):
-        data, width, bearing, points, contours = glyph(path, upm)
+    for n, (_name, path, gap) in enumerate(EVERY):
+        data, width, bearing, points, contours = glyph(path, upm, gap) if path else (b'', round(GAP / SIZE * upm), 0, 0, 0)
         glyf += data
         places.append(len(glyf))
         tables[b'hmtx'] += struct.pack('>Hh', width, bearing)
         chars[FIRST + n] = count + n
         most_points, most_contours = max(most_points, points), max(most_contours, contours)
-    total = count + len(SHAPES)
+    total = count + len(EVERY)
     maxp[4:10] = struct.pack('>HHH', total, most_points, most_contours)
     hhea[34:36] = struct.pack('>H', total)
     head[50:52] = struct.pack('>h', 1)
@@ -314,4 +345,4 @@ if __name__ == '__main__':
         made = build(source.read())
     with open(sys.argv[2], 'wb') as target:
         target.write(made)
-    print(', '.join('%X %s' % (FIRST + n, name) for n, (name, _path) in enumerate(SHAPES)))
+    print(', '.join('%X %s' % (FIRST + n, name) for n, (name, _path, _gap) in enumerate(EVERY)))
