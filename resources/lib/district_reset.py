@@ -51,6 +51,7 @@ for _group, _keys in district_owncolour.OFFERED.items():
             SLIDERS[_name] = ((lambda group=_group, key=_key: district_owncolour.title(group, key)),
                               district_owncolour.clearness(_group, _key))
 SLIDERS['district.card.clear'] = ((lambda: loc(31027)), ())
+SLIDERS['district.badge.clear'] = ((lambda: loc(31340)), ())
 
 
 def places(kind):
@@ -110,7 +111,7 @@ STRINGS = {
             + ['district.%s.%s' % (what, key) for what in ('rowart', 'caption') for key in CARD_KEYS.values()],
     'inforows': places('info') + places('pinfo'),
     'ratings': ['district.rating.%d' % n for n in range(1, RATING_SLOTS + 1)],
-    'hero': places('pill') + places('pill2') + [STARS_KEPT],
+    'hero': places('pill') + places('pill2') + [STARS_KEPT, 'district.badge.clear'],
 }
 # switches that are on by default (Home.xml, district.defaults3)
 ON = {'weather': 'district.nosnow', 'hero': 'district.hero.hide.end'}
